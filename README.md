@@ -82,5 +82,3 @@ This command writes `best_model.pt`, `history.jsonl`, and `metrics.json` to `res
 | `train.py` | Train and evaluate the model and save checkpoints |
 | `hyperparameter_search.py` | Search hyperparameter combinations |
 | `predict.py` | Run batch prediction from a trained checkpoint |
-
-The local directories `results/`, `ablation/`, and `experiments/` are excluded from Git.

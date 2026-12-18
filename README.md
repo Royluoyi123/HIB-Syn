@@ -70,7 +70,7 @@ python train.py \
 
 With `--device auto`, the script uses CUDA when available and otherwise runs on the CPU. To select a device explicitly, use `--device cpu` or `--device cuda:0`. To train on DrugCombDB, set `--dataset DrugCombDB` and use `dataset/DrugCombDB/morgan.npz` for the fingerprint file. Classification is the default task.
 
-This command writes `best_model.pt`, `history.jsonl`, and `metrics.json` to `results/GDSC/warm_start/fold_1/`. The training script monitors `test_<fold>.csv` to select the best checkpoint, so the reported metrics describe the same split used for checkpoint selection.
+This command writes `best_model.pt`, `history.jsonl`, and `metrics.json` to `results/GDSC/warm_start/fold_1/`. The training script monitors training-set AUC (or training loss for regression) to select the best checkpoint with patience 20. The test fold is evaluated for reporting and does not select the checkpoint.
 
 ## Project files
 
@@ -80,5 +80,4 @@ This command writes `best_model.pt`, `history.jsonl`, and `metrics.json` to `res
 | `model.py` | Define the HIB-Syn model |
 | `generate_morgan.py` | Generate 1024-bit Morgan fingerprints from SMILES |
 | `train.py` | Train and evaluate the model and save checkpoints |
-| `hyperparameter_search.py` | Search hyperparameter combinations |
 | `predict.py` | Run batch prediction from a trained checkpoint |

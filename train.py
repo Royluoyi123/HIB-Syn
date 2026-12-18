@@ -199,10 +199,11 @@ def main() -> None:
     with history_path.open("w", encoding="utf-8") as history:
         for epoch in range(1, args.epochs + 1):
             train_loss, train_metrics = run_epoch(model, train_loader, device, args.task, args.lambda_adaptive, args.lambda_fusion, optimizer, pos_weight)
+            train_eval_loss, train_eval_metrics = run_epoch(model, train_loader, device, args.task, args.lambda_adaptive, args.lambda_fusion, pos_weight=pos_weight)
             test_loss, test_metrics = run_epoch(model, test_loader, device, args.task, args.lambda_adaptive, args.lambda_fusion, pos_weight=pos_weight)
-            monitor = test_metrics["auc"] if args.task == "classification" else test_metrics["mse"]; improved = monitor > best if args.task == "classification" else monitor < best
+            monitor = train_eval_metrics["auc"] if args.task == "classification" else train_eval_loss; improved = monitor > best if args.task == "classification" else monitor < best
             scheduler.step(monitor)
-            record = {"epoch": epoch, "train_loss": train_loss, "test_loss": test_loss, "train": train_metrics, "validation": test_metrics}; history.write(json.dumps(record) + "\n"); history.flush()
+            record = {"epoch": epoch, "train_loss": train_loss, "train_eval_loss": train_eval_loss, "test_loss": test_loss, "train": train_eval_metrics, "test": test_metrics}; history.write(json.dumps(record) + "\n"); history.flush()
             print("epoch {:03d} train_loss={:.4f} test_loss={:.4f} val={}".format(epoch, train_loss, test_loss, test_metrics))
             if improved:
                 best, stale = monitor, 0
@@ -214,7 +215,7 @@ def main() -> None:
                 break
     checkpoint = torch.load(checkpoint_path, map_location=device); model.load_state_dict(checkpoint["model"])
     test_loss, test_metrics = run_epoch(model, test_loader, device, args.task, args.lambda_adaptive, args.lambda_fusion, pos_weight=pos_weight)
-    result = {"test_loss": test_loss, "test": test_metrics, "best_validation": best}; (output / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    result = {"test_loss": test_loss, "test": test_metrics, "best_training": best}; (output / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print("test={}".format(test_metrics)); print("checkpoint={}".format(checkpoint_path))
 
 
